@@ -1,0 +1,865 @@
+=== PDF PAGE 1 ===
+ SE 210 – Software Requirement Engineering 
+pg. 1 
+ 
+ 
+Air University Islamabad 
+Department of Creative Technologies 
+SE 210 – Software Requirement Engineering 
+Project Report 
+Exam-Prep Collaborative Knowledge Base 
+Syed Ehtesham Haider – 242203  
+Shakiba Arshad – 242215 
+ 
+ 
+BSSE – 4 – A 
+Submitted to: Ms. Kanwal Batool 
+  
+
+=== PDF PAGE 2 ===
+ SE 210 – Software Requirement Engineering 
+pg. 2 
+Contents 
+Abstract ................................ ................................ ................................ ................................ ...... 4 
+1. Introduction ................................ ................................ ................................ ............................. 5 
+2. Problem Statement ................................ ................................ ................................ .................... 6 
+3. Problem Solution / Objectives of the Proposed System ................................ ................................ .. 7 
+3.1 Objectives................................ ................................ ................................ ........................... 7 
+4. Related System Analysis / Literature Review ................................ ................................ ............... 8 
+4.1 Google Classroom (GCR) ................................ ................................ ................................ ..... 8 
+4.2 Notion ................................ ................................ ................................ ................................  8 
+4.3 Stack Overflow / GitHub Gists ................................ ................................ ..............................  8 
+4.4 Khan Academy / Coursera ................................ ................................ ................................ .... 8 
+4.5 Summary and Gap Analysis ................................ ................................ ................................ .. 8 
+5. Vision Statement................................ ................................ ................................ ....................... 9 
+6. Scope ................................ ................................ ................................ ................................ .....10 
+6.1 In Scope ................................ ................................ ................................ ............................10 
+6.2 Out of Scope ................................ ................................ ................................ ......................10 
+7. Requirements Tables ................................ ................................ ................................ ................11 
+7.1 Functional Requirements (FR)................................ ................................ .............................. 11 
+7.2 Non-Functional Requirements (NFR) ................................ ................................ ....................12 
+8. Modules ................................ ................................ ................................ ................................ ..13 
+8.1 Client Web App................................ ................................ ................................ ..................13 
+Module 1: Authentication & User Management................................ ................................ ........13 
+Module 2: Resource Upload & CLO Tagging ................................ ................................ ..........13 
+Module 3: Search, Filter & Resource Discovery ................................ ................................ .......13 
+Module 4: Technical Content Rendering ................................ ................................ .................13 
+Module 5: Peer Validation & Rating ................................ ................................ .......................13 
+8.2 Admin Web App ................................ ................................ ................................ ................13 
+Module 6: Content Moderation Dashboard ................................ ................................ ..............13 
+Module 7: Analytics & Reporting ................................ ................................ ...........................14 
+Module 8: User & Access Management ................................ ................................ ..................14 
+9. System Limitations / Constraints ................................ ................................ ................................ 15 
+10. Data Gathering Approach (Requirement Elicitation) ................................ ................................ ...16 
+10.1 Focus Groups ................................ ................................ ................................ ...................16 
+10.2 Interface Analysis ................................ ................................ ................................ .............16 
+10.3 Questionnaires ................................ ................................ ................................ ..................16 
+11. Tools and Technologies ................................ ................................ ................................ ..........17 
+
+=== PDF PAGE 3 ===
+ SE 210 – Software Requirement Engineering 
+pg. 3 
+12. Project Stakeholders and Roles ................................ ................................ ................................ 17 
+13. Module-Based Work Division (Agile Methodology)................................ ................................ ...18 
+14. Project Management (Asana) ................................ ................................ ................................ ...19 
+15. UML Diagrams ................................ ................................ ................................ ......................20 
+15.1 Use Case Diagram ................................ ................................ ................................ ............20 
+15.2 Class Diagram ................................ ................................ ................................ ..................21 
+15.3 Sequence Diagram ................................ ................................ ................................ ............22 
+15.4 Activity Diagram ................................ ................................ ................................ ..............23 
+15.5 ER Diagram (Entity-Relationship) ................................ ................................ ......................24 
+16. Mockups (Prototype) ................................ ................................ ................................ ..............25 
+16.1 Login & Registration Screen ................................ ................................ .............................. 25 
+16.2 Student Dashboard (Resource Discovery) ................................ ................................ ............26 
+16.3 Resource Upload Interface ................................ ................................ ................................ .27 
+16.4 Resource Detail View (with Rating & Rendering) ................................ ................................ .28 
+16.5 Admin Moderation Dashboard ................................ ................................ ............................29 
+17. Tracking Table (Notion) ................................ ................................ ................................ .........30 
+18. References ................................ ................................ ................................ ............................31 
+Conclusion ................................ ................................ ................................ ................................ .31 
+ 
+ 
+
+=== PDF PAGE 4 ===
+ SE 210 – Software Requirement Engineering 
+pg. 4 
+  
+Abstract 
+The Exam-Prep Collaborative Knowledge Base is a proposed web-based platform designed to address the 
+fragmented and inefficient study resource environment currently experienced by students in the 
+Department of Creative Technologies at Air University, Islamabad. At present, students rely on a 
+disjointed ecosystem of WhatsApp group chats, Google Classroom, and personal cloud drives to share 
+and access academic materials, an approach that results in information overload, resource duplication, and 
+an inability to connect materials to specific Course Learning Outcomes (CLOs). 
+This system replaces that fragmented model with a centralized, structured, and CLO-aligned learning 
+repository. The platform supports three user roles, Super-Admins (Faculty), Contributors (Active 
+Students), and Viewers (General Students), each with differentiated access and responsibilities. Core 
+features include CLO-based resource tagging, technical code snippet rendering for C++ and Python, 
+LaTeX support for mathematical content, a peer-validation and rating system, and an optional AI-
+powered summarization module for lengthy slide decks. 
+This document presents the full Software Requirements Engineering specification for the system, 
+covering the problem context, proposed objectives, functional and non-functional requirements, system 
+modules, stakeholder analysis, elicitation methodology, tools and technologies, Agile work division, 
+UML diagrams, UI mockups, and project management artifacts. 
+  
+
+=== PDF PAGE 5 ===
+ SE 210 – Software Requirement Engineering 
+pg. 5 
+ 
+1. Introduction 
+The academic environment at the Department of Creative Technologies, Air University, demands that 
+students manage a substantial and continuously growing body of technical knowledge across subjects 
+including Software Engineering, Computer Networks, Data Structures, and Artificial Intelligence. As 
+examinations approach, the ability to efficiently locate, filter, and review relevant study materials 
+becomes a critical determinant of academic performance. 
+Currently, no single structured platform exists within the department to consolidate study resources. 
+Students depend on an informal, fragmented ecosystem of communication and storage tools, primarily 
+WhatsApp group chats for peer-to-peer sharing, Google Classroom for faculty-distributed materials, and 
+personal cloud drives for individual storage. While each of these tools serves a narrow purpose 
+adequately, their collective use results in a chaotic and unreliable study environment characterised by 
+duplicate files, missing materials, and a complete absence of any organisational structure tied to course 
+learning outcomes. 
+The Exam-Prep Collaborative Knowledge Base is a proposed digital platform that directly addresses this 
+problem. It transitions the department's study resource management from passive, unstructured content 
+storage to an active, CLO-aligned learning environment. By centralising all academic resources within a 
+single searchable and peer-validated repository, the platform empowers students to prepare for 
+examinations systematically, identify knowledge gaps relative to specific learning outcomes, and 
+contribute to a collectively curated knowledge base that improves in quality over time. 
+This document constitutes the formal Software Requirements Engineering specification for the platform 
+and covers all phases of requirements analysis from stakeholder identification and elicitation to functional 
+specification, system design, and project management planning. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+=== PDF PAGE 6 ===
+ SE 210 – Software Requirement Engineering 
+pg. 6 
+ 
+2. Problem Statement 
+Students at the Department of Creative Technologies, Air University, currently face a persistent and well-
+documented challenge in organising and accessing academic study materials. The absence of a 
+centralised, structured platform has resulted in a fragmented resource ecosystem that impedes effective 
+examination preparation. 
+The specific problems are as follows: 
+ Resource Fragmentation: Study materials, including lecture notes, past papers, code snippets, and 
+diagrams, are scattered across WhatsApp groups, Google Classroom (GCR), and individual cloud 
+drives. There is no single point of access. 
+ No CLO Alignment: Existing tools provide no mechanism for organising resources by Course 
+Learning Outcomes. Students cannot determine which materials address which specific 
+examinable objectives. 
+ Information Overload: The volume of messages, files, and links shared across platforms creates 
+cognitive overload, making it time-consuming and often impossible to locate specific resources 
+when needed. 
+ No Quality Control: Any student can share any material with no validation of accuracy or 
+relevance. Incorrect or outdated resources circulate freely, potentially misleading peers. 
+ Limited Technical Support: Existing platforms such as GCR do not support the rendering of 
+programming code or mathematical formulae, content types that are essential for technical 
+subjects. 
+ No Peer Collaboration Infrastructure: There is no formal mechanism for students to evaluate, rate, 
+or validate the usefulness of shared resources. The absence of collective quality assessment 
+means that valuable materials are not surfaced and poor-quality content is not filtered out. 
+These problems collectively result in reduced exam preparation quality, wasted time, and an inability to 
+leverage the collective knowledge of the student community. The proposed system is designed to resolve 
+each of these issues through a structured, CLO-aligned, peer-validated digital platform. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+=== PDF PAGE 7 ===
+ SE 210 – Software Requirement Engineering 
+pg. 7 
+ 
+3. Problem Solution / Objectives of the Proposed 
+System 
+The Exam -Prep Collaborative Knowledge Base is proposed as a centralised web -based platform that 
+directly resolves each identified problem through a structured set of features. The following section outlines 
+the solution approach and the objectives that govern system design. 
+3.1 Objectives 
+• To centralise all exam-preparation resources within a single, searchable, and role-governed 
+platform accessible to all students and faculty within the Department of Creative Technologies. 
+• To establish a CLO-based tagging framework that links every uploaded resource to a specific 
+Course Learning Outcome, enabling students to identify and address precise knowledge gaps. 
+• To implement a peer-validation and rating system that surfaces high-quality resources organically 
+through collective student use and evaluation. 
+• To support the technical content requirements of engineering and computing subjects through 
+code snippet rendering (C++, Python) and LaTeX mathematical formula support. 
+• To enforce role-based access control distinguishing Super-Admins (Faculty), Contributors 
+(Active Students), and Viewers (General Students), ensuring appropriate governance of shared 
+content. 
+• To enable faculty (Super-Admins) to verify, moderate, and maintain the academic accuracy of all 
+resources published on the platform. 
+• To reduce the time students spend searching for study materials across multiple platforms by 
+providing full-text search with advanced filtering by CLO, subject, resource type, and date. 
+• To optionally integrate an AI-powered summarization module that generates concise abstracts for 
+lengthy slide decks, reducing cognitive load during examination periods. 
+  
+
+=== PDF PAGE 8 ===
+ SE 210 – Software Requirement Engineering 
+pg. 8 
+ 
+4. Related System Analysis / Literature Review 
+Several existing platforms address aspects of collaborative academic resource sharing, but none fully 
+satisfies the specific requirements of the proposed system. A comparative analysis of relevant existing 
+systems is presented below. 
+4.1 Google Classroom (GCR) 
+Google Classroom is currently the primary faculty-to-student content distribution channel at Air University. 
+While it supports file uploads, assignment submission, and announcement broadcasting, it lacks full -text 
+search within uploaded files, CLO-based organisational structure, peer -to-peer resource sharing, and any 
+rating or validation mechanism. Resources are organised by assignment or topic only, with no linkage to 
+learning outcomes. GCR serves as a passive distribution channel rather than an active learning environment. 
+4.2 Notion 
+Notion is a flexible knowledge management tool that supports rich text, databases, and collaborative 
+editing. Some student cohorts use Notion informally for shared note -taking. However, Notion is not 
+purpose-built for academic exam preparation, lacks native CLO -based filtering, has no peer -validation or 
+rating system, and does not support technical code rendering with syntax highlighting or LaTeX. It also 
+requires significant manual organisational effort from its users. 
+4.3 Stack Overflow / GitHub Gists 
+These developer platforms support code snippet sharing and peer review but are entirely domain -agnostic 
+and are not integrated with academic content, CLO frameworks, or university curricula. They are not 
+suitable as primary exam preparation repositories for a university department. 
+4.4 Khan Academy / Coursera 
+Large-scale academic platforms such as Khan Academy and Coursera provide structured learning content 
+but are built around externally produced courses and  do not support peer -generated, institution-specific 
+exam preparation materials aligned to departmental CLOs. 
+4.5 Summary and Gap Analysis 
+None of the analysed systems combines CLO -based tagging, peer -validated resource sharing, technical 
+content rendering , and role -based academic governance within a single platform tailored to a specific 
+university department. The proposed Exam-Prep Collaborative Knowledge Base fills this gap directly. 
+  
+
+=== PDF PAGE 9 ===
+ SE 210 – Software Requirement Engineering 
+pg. 9 
+ 
+5. Vision Statement 
+For students and faculty of the Department of Creative Technologies at Air University, Islamabad, who 
+struggle with fragmented, unstructured, and academically unaligned study resources, the Exam-Prep 
+Collaborative Knowledge Base is a centralised, peer-validated digital learning platform that organises all 
+exam-preparation materials by Course Learning Outcomes, supports technical content rendering, and 
+enables quality-driven collaborative knowledge sharing. 
+Unlike Google Classroom, which serves only as a passive, top-down content distribution channel, or 
+WhatsApp, which provides no structure or quality control, our platform actively empowers students to 
+contribute, discover, validate, and refine study resources within a governed academic environment, 
+enabling every student to prepare for examinations more efficiently, more accurately, and with greater 
+confidence.  
+
+=== PDF PAGE 10 ===
+ SE 210 – Software Requirement Engineering 
+pg. 10 
+ 
+6. Scope 
+The following points delineate the project's boundaries by specifying the features included in the 
+development scope and those explicitly excluded from the initial release: 
+6.1 In Scope 
+• A web-based platform accessible via modern browsers on desktop and mobile devices. 
+• User registration, login, and role-based access control for three user classes: Super-Admin, 
+Contributor, and Viewer. 
+• Resource upload functionality supporting PDF, image, and text-based file formats. 
+• CLO-based tagging of all uploaded resources. 
+• Full-text keyword search with filters for CLO, subject, resource type, and upload date. 
+• Code snippet rendering with syntax highlighting for C++ and Python. 
+• LaTeX rendering for mathematical and networking formulae. 
+• Peer rating and validation system with voting and flagging capabilities. 
+• Admin moderation dashboard for content review, verification, and removal. 
+• Notification system for contributors on resource status updates. 
+• Optional AI-powered summarization module for slide decks of 20+ pages. 
+• Admin analytics dashboard showing usage statistics and content metrics. 
+6.2 Out of Scope 
+• Integration with Air University's existing student information systems or LMS infrastructure. 
+• Mobile native applications (iOS/Android) — the system is web-only in the initial release. 
+• Real-time collaborative editing of documents within the platform. 
+• Video content hosting or streaming. 
+• Automated grading or assessment features. 
+• External platform integrations beyond optional AI summarization API. 
+  
+
+=== PDF PAGE 11 ===
+ SE 210 – Software Requirement Engineering 
+pg. 11 
+ 
+7. Requirements Tables 
+7.1 Functional Requirements (FR) 
+ 
+FR-ID Requirement Name Description Priority 
+FR-01 User Registration & Login Students, contributors, and admins can 
+register and log in using their 
+university email credentials. 
+High 
+FR-02 Role-Based Access Control System enforces three roles: Super-
+Admin (Faculty), Contributor (Active 
+Student), and Viewer (General 
+Student), each with distinct 
+permissions. 
+High 
+FR-03 Resource Upload Contributors can upload study 
+materials including notes, past papers, 
+diagrams, and code snippets in PDF, 
+image, and text formats. 
+High 
+FR-04 CLO-Based Tagging Every uploaded resource must be 
+tagged with a specific Course 
+Learning Outcome (CLO) to enable 
+targeted filtering and retrieval. 
+High 
+FR-05 Search and Filter Users can search resources by 
+keyword, CLO tag, subject, resource 
+type, and upload date. 
+High 
+FR-06 Technical Snippet Rendering Platform renders code snippets in C++ 
+and Python with syntax highlighting, 
+and supports LaTeX rendering for 
+mathematical and networking 
+formulae. 
+High 
+FR-07 Peer-Validation / Rating 
+System 
+Viewers and Contributors can rate 
+resources as helpful or inaccurate. 
+High-rated resources are surfaced 
+prominently in search results. 
+Medium 
+FR-08 Content Flagging Users can flag resources as outdated or 
+incorrect. Flagged content is queued 
+for Super-Admin review. 
+Medium 
+FR-09 Admin Content Moderation Super-Admins can verify, star, 
+remove, or archive resources, and 
+correct CLO tags. 
+High 
+FR-10 Resource Download All authenticated users can download 
+approved resources in their original 
+format. 
+Medium 
+FR-11 Notification System Contributors receive notifications 
+when their uploaded resources are 
+validated, flagged, or removed. 
+Low 
+
+=== PDF PAGE 12 ===
+ SE 210 – Software Requirement Engineering 
+pg. 12 
+FR-12 AI-Assisted Summarization 
+(Optional) 
+An AI module generates concise 
+quick-read abstracts for uploaded slide 
+decks exceeding 20 pages. 
+Low 
+FR-13 Admin Dashboard Super-Admins can view platform 
+statistics including number of uploads, 
+top-rated resources, flagged content, 
+and active users. 
+Medium 
+FR-14 User Profile Management Users can view and edit their profile, 
+upload history, and rating activity. 
+Low 
+ 
+7.2 Non-Functional Requirements (NFR) 
+ 
+NFR-
+ID 
+Category Description Metric / Target 
+NFR-
+01 
+Performance The system shall load search results 
+within an acceptable time under 
+concurrent users. 
+< 3 seconds for 95% of queries 
+under 200 concurrent users 
+NFR-
+02 
+Scalability The system shall support a growing 
+number of users and resources without 
+degradation. 
+Scalable to 5,000+ student 
+users and 10,000+ resources 
+NFR-
+03 
+Security All user data and uploaded resources 
+shall be protected using encryption and 
+secure authentication. 
+HTTPS, bcrypt password 
+hashing, JWT-based session 
+management 
+NFR-
+04 
+Availability The platform shall be available during 
+all university working hours and 
+examination periods. 
+99.5% uptime during academic 
+semesters 
+NFR-
+05 
+Usability The interface shall be intuitive enough 
+for first-time users to navigate without 
+training. 
+New users complete core tasks 
+within 5 minutes of first login 
+NFR-
+06 
+Maintainability The codebase shall follow modular 
+architecture to allow future feature 
+additions. 
+Modular MVC/component-
+based structure with 
+documented APIs 
+NFR-
+07 
+Compatibility The platform shall be accessible on 
+modern browsers and mobile devices. 
+Chrome, Firefox, Edge (latest 2 
+versions); iOS and Android 
+mobile browsers 
+NFR-
+08 
+Data Integrity Uploaded resources shall not be 
+modified or lost after successful upload 
+confirmation. 
+Zero data loss; checksums 
+verified on upload and retrieval 
+NFR-
+09 
+Compliance The system shall comply with Air 
+University's institutional data 
+governance and privacy policies. 
+No personal data shared 
+externally; admin-controlled 
+access logs 
+NFR-
+10 
+Response Time 
+(Admin) 
+Admin moderation actions shall be 
+processed instantly without requiring 
+page reload. 
+< 1 second response for 
+approve/reject/flag actions 
+  
+
+=== PDF PAGE 13 ===
+ SE 210 – Software Requirement Engineering 
+pg. 13 
+ 
+8. Modules 
+The system is divided into two primary applications: the Client Web App used by students, and the Admin 
+Web App used by faculty (Super-Admins). The modules are described below. 
+8.1 Client Web App 
+Module 1: Authentication & User Management 
+This module manages all aspects of user identity and access. It includes registration using university email, 
+login with secure password hashing, JWT -based sessio n management, and role assignment. Users are 
+assigned one of three roles upon registration: Contributor or Viewer (students), with Super -Admin rights 
+granted manually by administrators. Password reset via email verification is also supported. 
+Module 2: Resource Upload & CLO Tagging 
+Contributors access this module to submit study resources to the platform. The upload interface accepts 
+PDF, image (PNG, JPG), and plain text files. During upload, the contributor is required to tag the resource 
+with a relevant C LO selected from a dynamically updated dropdown list managed by the system admin , 
+specify the subject, and provide a brief description. File format and size validation is enforced at the client 
+and server layers. Uploaded resources enter a pending state until approved by a Super-Admin. 
+Module 3: Search, Filter & Resource Discovery 
+This module provides the primary resource discovery interface for all authenticated users. A full-text search 
+bar enables keyword-based queries across resource titles and descriptions. Advanced filters allow users to 
+narrow results by CLO tag, subject, resource type (notes, past paper, code snippet, diagram), date of upload, 
+and peer-validation rating score. Search results are sorted by relevance by default, with options to sort by  
+date or rating. 
+Module 4: Technical Content Rendering 
+This module handles the in -browser rendering of technical content types. Code snippets uploaded or 
+submitted in C++ or Python are rendered with full syntax highlighting using a client-side rendering library. 
+Mathematical and networking formulae submitted in LaTeX notation are rendered as properly typeset 
+equations. This module ensures that technical content is presented with the precision required for 
+engineering and computing subjects. 
+Module 5: Peer Validation & Rating 
+All authenticated users can interact with resources through this module. Viewers and Contributors can rate 
+a resource on a five-star scale and mark it as 'Helpful' or 'Inaccurate'. Resources flagged as inaccurate by a 
+threshold number of users are automatically queued for Super -Admin review. Highly rated resources are 
+surfaced more prominently in search results. Contributors receive notifications when their resources receive 
+ratings or are flagged. 
+8.2 Admin Web App 
+Module 6: Content Moderation Dashboard 
+
+=== PDF PAGE 14 ===
+ SE 210 – Software Requirement Engineering 
+pg. 14 
+Super-Admins access a dedicated moderation interface that displays all pending and flagged resources. For 
+each resource, the admin can preview the full content, review its CLO tag, approve or reject it, correct an 
+incorrect CLO assignment,  star it as a recommended resource, or permanently remove it. Moderation 
+actions trigger automatic notifications to the submitting contributor. 
+Module 7: Analytics & Reporting 
+This module provides Super -Admins with a statistical overview of platform activi ty. Metrics displayed 
+include total number of uploaded resources by subject, top -rated resources per CLO, number of active 
+contributors and viewers, flagged content volume over time, and pending moderation queue size. Analytics 
+are presented as visual charts and exportable summary tables. 
+Module 8: User & Access Management 
+Super-Admins can view all registered users, assign or revoke Contributor status, suspend accounts, and 
+manage Super -Admin privileges. This module also handles CLO taxonomy management — allowing 
+admins to add, edit, or deprecate CLO entries as the curriculum evolves. 
+  
+
+=== PDF PAGE 15 ===
+ SE 210 – Software Requirement Engineering 
+pg. 15 
+ 
+9. System Limitations / Constraints 
+The following points outline the specific functional and technical boundaries established for the initial 
+release of the Exam-Prep system: 
+ 
+• The platform is web-only in the initial release. No native mobile application is planned for the 
+first version; mobile access is provided via responsive web design only. 
+• File upload size is limited to a maximum of 25 MB per resource to manage server storage costs 
+and upload latency. 
+• The system is scoped exclusively to the Department of Creative Technologies at Air University 
+and is not designed for institution-wide or multi-department deployment in its initial version. 
+• AI-assisted summarization is an optional feature dependent on the availability of a third-party 
+API (e.g., OpenAI API) and is subject to associated API usage costs and rate limits. 
+• The system does not support real-time collaborative document editing. Resources are submitted 
+as static files. 
+• Video and audio content hosting is not supported in the initial release due to storage and 
+bandwidth constraints. 
+• The CLO taxonomy must be manually maintained by Super-Admins as the curriculum changes; 
+there is no automated synchronisation with the university's course management system. 
+• Internet connectivity is required to access the platform; no offline mode is available. 
+  
+
+=== PDF PAGE 16 ===
+ SE 210 – Software Requirement Engineering 
+pg. 16 
+10. Data Gathering Approach (Requirement 
+Elicitation) 
+Requirements for the Exam -Prep Collaborative Knowledge Base were elicited throu gh three 
+complementary techniques, each targeting a distinct stakeholder group and information dimension. The 
+selection of these techniques was deliberate and justified below. 
+10.1 Focus Groups 
+A structured focus group with students from various semesters identified core frustrations with 
+existing exam preparation tools. This approach was chosen for its ability to quickly uncover 
+shared pain points and systemic issues through collaborative discussion. The findings from these 
+sessions directly informed the project's functional requirements and feature prioritization. 
+10.2 Interface Analysis 
+A systematic review of Google Classroom identified key limitations, including the lack of full-text 
+search, the absence of CLO-based organization, and restricted peer interaction. This analysis 
+grounded our requirements in concrete, observable shortcomings, establishing a clear 
+performance baseline for the new system. 
+10.3 Questionnaires 
+This Google Forms survey gathered high-level data on student demand for improved study 
+resources across key subjects. It complemented focus group insights by providing a broader 
+view of student needs, which helped inform the prioritization of features for the initial release. 
+ 
+ 
+.  
+The full survey can be accessed at the following link: https://forms.gle/K9V7Am9bC4gmrGoYA 
+ 
+ 
+
+
+=== PDF PAGE 17 ===
+ SE 210 – Software Requirement Engineering 
+pg. 17 
+11. Tools and Technologies 
+ 
+Category Tool / Technology Purpose 
+Design Figma Creation of high-fidelity prototypes and UI/UX wireframes. 
+Diagramming Draw.io & 
+Lucidchart 
+Production of all structural and behavioral UML diagrams. 
+Documentation Overleaf / LaTeX Professional formatting for all academic reports and 
+technical documentation. 
+Project Mgmt Notion Centralized requirement tracking, project logs, and meeting 
+documentation. 
+Project Mgmt Asana Sprint planning, task distribution, and daily Agile workflow 
+management. 
+Frontend React / Tailwind Component-based UI design and responsive interface 
+styling. 
+Backend Node.js / Express Implementation of the RESTful API server and core 
+business logic. 
+Data/Tech PostgreSQL/JWT Secure relational data management and role-based 
+authentication. 
+AI Module OpenAI API Integration for automated summarization of course lecture 
+materials. 
+ 
+12. Project Stakeholders and Roles  
+Stakeholder Role Interest Involvement Level 
+Course Coordinators / 
+Faculty 
+Super-Admin Ensure academic accuracy, CLO 
+alignment, and content integrity 
+High – Monitoring 
+& Verification 
+Active Students 
+(Contributors) 
+Contributor Share quality study materials, 
+earn recognition for contributions 
+High – Primary 
+content creators 
+General Students 
+(Viewers) 
+Viewer Access reliable, exam-relevant 
+resources efficiently 
+High – Primary end-
+users 
+
+=== PDF PAGE 18 ===
+ SE 210 – Software Requirement Engineering 
+pg. 18 
+University IT & 
+Administration 
+Infrastructure 
+Owner 
+Ensure system security, uptime, 
+data governance compliance 
+Medium – Backend 
+oversight 
+Department of Creative 
+Technologies 
+Institutional 
+Sponsor 
+Improve academic performance 
+outcomes for the department 
+Low – Strategic 
+stakeholder 
+ 
+13. Module-Based Work Division (Agile Methodology) 
+The project follows an Agile development methodology structured around seven two-week sprints. 
+Each sprint corresponds to a primary system module and is assigned to a team member. Work is 
+managed through Asana for task coordination, while Notion is used to track statuses, deadlines, 
+and progress. Daily stand-ups and sprint retrospectives are conducted at the end of each cycle 
+to ensure continuous alignment and quality control. 
+ 
+Sprint Module Tasks Assigned To 
+Sprint 1 
+(Weeks 1–2) 
+Auth & Roles User registration, login, JWT, role-based 
+access control 
+Shakiba Arshad 
+Sprint 2 
+(Weeks 3–4) 
+Resource Upload File upload, CLO tagging, format 
+validation, storage integration 
+Syed Ehtesham Haider 
+Sprint 3 
+(Weeks 5–6) 
+Search & Filter Keyword search, CLO filter, subject 
+filter, sorting 
+Shakiba Arshad 
+Sprint 4 
+(Weeks 7–8) 
+Snippet Rendering Code syntax highlighting (C++/Python), 
+LaTeX rendering 
+Syed Ehtesham Haider 
+Sprint 5 
+(Weeks 9–10) 
+Peer Validation Rating system, flagging, admin review 
+queue, notifications 
+Shakiba Arshad 
+Sprint 6 
+(Weeks 11–12) 
+Admin Dashboard Moderation UI, statistics, user 
+management, reporting 
+Syed Ehtesham Haider 
+Sprint 7 
+(Weeks 13–14) 
+Testing & Polish Integration testing, bug fixes, 
+performance optimization, deployment 
+Both 
+  
+
+=== PDF PAGE 19 ===
+ SE 210 – Software Requirement Engineering 
+pg. 19 
+14. Project Management (Asana) 
+This section presents project management artifacts from Asana, used to plan and track development across 
+all sprints. Screenshots below show the task list and sprint board views, reflecting task assignments, due 
+dates, and current progress. 
+ 
+ 
+  
+
+
+=== PDF PAGE 20 ===
+ SE 210 – Software Requirement Engineering 
+pg. 20 
+15. UML Diagrams 
+This section contains the structural and behavioral UML diagrams designed to model the Exam-
+Prep system’s architecture and logic. These diagrams were produced using draw.io and 
+Lucidchart to ensure clear visualization of system components and workflows. 
+15.1 Use Case Diagram 
+ 
+
+
+=== PDF PAGE 21 ===
+ SE 210 – Software Requirement Engineering 
+pg. 21 
+ 
+15.2 Class Diagram 
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+=== PDF PAGE 22 ===
+ SE 210 – Software Requirement Engineering 
+pg. 22 
+15.3 Sequence Diagram 
+ 
+ 
+ 
+ 
+
+
+=== PDF PAGE 23 ===
+ SE 210 – Software Requirement Engineering 
+pg. 23 
+15.4 Activity Diagram 
+ 
+ 
+
+
+=== PDF PAGE 24 ===
+ SE 210 – Software Requirement Engineering 
+pg. 24 
+ 
+15.5 ER Diagram (Entity-Relationship) 
+ 
+  
+
+
+=== PDF PAGE 25 ===
+ SE 210 – Software Requirement Engineering 
+pg. 25 
+16. Mockups (Prototype) 
+This section contains the high-fidelity (hi-fi) UI/UX mockups designed in Figma to represent the 
+core interface of the Exam-Prep system. These screens are engineered to meet the functional 
+requirements identified in Section 7, ensuring a seamless user experience. Below are the high-
+fidelity screenshots for the key modules: 
+16.1 Login & Registration Screen  
+The entry point for the system, featuring secure authentication fields and role-based access 
+initialization (Module 1). 
+ 
+ 
+ 
+ 
+
+
+=== PDF PAGE 26 ===
+ SE 210 – Software Requirement Engineering 
+pg. 26 
+ 
+ 
+16.2 Student Dashboard (Resource Discovery) 
+The central hub providing students with a personalized view of academic materials, categorized 
+by subject and CLO (Module 3). 
+ 
+ 
+ 
+ 
+ 
+
+
+=== PDF PAGE 27 ===
+ SE 210 – Software Requirement Engineering 
+pg. 27 
+ 
+ 
+ 
+16.3 Resource Upload Interface 
+A dedicated form for students to contribute materials, featuring integrated CLO tagging and 
+format validation tools (Module 2). 
+ 
+ 
+ 
+ 
+
+
+=== PDF PAGE 28 ===
+ SE 210 – Software Requirement Engineering 
+pg. 28 
+ 
+ 
+16.4 Resource Detail View (with Rating & Rendering) 
+A high-fidelity screen providing a detailed view of an academic resource, featuring syntax 
+highlighting, LaTeX rendering (Module 4), and a peer validation interface for ratings and 
+feedback (Module 5). 
+ 
+ 
+ 
+ 
+ 
+
+
+=== PDF PAGE 29 ===
+ SE 210 – Software Requirement Engineering 
+pg. 29 
+ 
+ 
+16.5 Admin Moderation Dashboard 
+The administrative interface for managing content, overseeing user reports, and monitoring 
+system statistics (Modules 6, 7, and 8). 
+ 
+ 
+ 
+The high-fidelity prototypes and wireframes developed for the platform can be accessed via the 
+following link: 
+ 
+https://www.figma.com/design/iONgkU7QnYxCqhv2z7YCtX/Untitled?node-id=217-
+2795&t=jOITWbkFHQAFVcNB-1 
+  
+
+
+=== PDF PAGE 30 ===
+ SE 210 – Software Requirement Engineering 
+pg. 30 
+17. Tracking Table (Notion) 
+This section contains screenshots of the project tracking table maintained in Notion, showing task status, 
+assignees, deadlines, and progress across all sprints. 
+ 
+ 
+ 
+  
+
+
+=== PDF PAGE 31 ===
+ SE 210 – Software Requirement Engineering 
+pg. 31 
+18. References 
+• Sommerville, I. (2016). Software Engineering (10th ed.). Pearson Education. 
+• Pressman, R. S., & Maxim, B. R. (2020). Software Engineering: A Practitioner's Approach (9th 
+ed.). McGraw-Hill Education. 
+• IEEE. (2011). IEEE Standard for Requirements Engineering (ISO/IEC 29148). IEEE. 
+• Air University, Islamabad. (2024). Department of Creative Technologies – Course Learning 
+Outcomes Documentation, SE 210. 
+• Google. (2024). Google Classroom Help Center. Retrieved from 
+https://support.google.com/edu/classroom 
+• Notion Labs Inc. (2024). Notion – Product Documentation. Retrieved from https://www.notion.so 
+• React. (2024). React – A JavaScript library for building user interfaces. Retrieved from 
+https://react.dev 
+• Node.js Foundation. (2024). Node.js Documentation. Retrieved from https://nodejs.org/en/docs 
+• PostgreSQL Global Development Group. (2024). PostgreSQL Documentation. Retrieved from 
+https://www.postgresql.org/docs 
+• OpenAI. (2024). OpenAI API Reference. Retrieved from https://platform.openai.com/docs 
+ 
+ 
+Conclusion 
+This report has outlined the comprehensive requirements, system architecture, and management 
+strategy for the proposed Exam-Prep Project. By applying structured Software Engineering 
+principles, including PACT analysis, rigorous Requirements Engineering, and Agile project 
+management, this document provides a clear, actionable blueprint for the development of an 
+effective academic resource platform. 
+Although this project is currently in the requirements and design phase, the adoption of specific 
+technical metrics, such as the 50ms latency limit for core functions, ensures that the system is 
+built for performance and scalability. The planned integration of tools like React, Node.js, and 
+PostgreSQL, supported by professional documentation practices on Overleaf and Notion, 
+establishes a strong foundation for future implementation. Ultimately, the Exam-Prep system 
+serves as a scalable solution for student collaboration at Air University, designed with usability 
+and academic integrity as its core pillars. 

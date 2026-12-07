@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+server/uploads/*
+!server/uploads/.gitkeep
+.report-tools/
+.test-artifacts/
+server/.local-mongodb/
+server/.mongodb-binaries/
+*.log
+server/.mail-preview/
+submission/

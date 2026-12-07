@@ -1,0 +1,19 @@
+{
+  "name": "examprep",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "package:submission": "node server/scripts/package-submission.js",
+    "setup": "node server/scripts/setup-env.js",
+    "dev": "concurrently -k -n API,WEB -c blue,green \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "build": "npm run build --prefix client",
+    "test": "npm test --prefix server",
+    "test:browser": "npm run test:browser --prefix server",
+    "seed": "npm run seed --prefix server",
+    "db:local": "npm run db:local --prefix server",
+    "start": "npm start --prefix server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

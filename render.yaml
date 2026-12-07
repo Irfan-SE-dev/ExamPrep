@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: examprep
+    runtime: node
+    plan: 0.5c-512mb
+    buildCommand: npm ci && npm ci --prefix server && npm ci --prefix client && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22.12.0
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false
+      - key: CLIENT_ORIGIN
+        fromService:
+          type: web
+          name: examprep
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+      - key: TRUST_PROXY_HOPS
+        value: 1
+      - key: MAIL_MODE
+        value: smtp
+      - key: SMTP_PORT
+        value: 587
+      - key: SMTP_SECURE
+        value: "false"
+      - key: REQUIRE_EMAIL_VERIFICATION
+        value: "false"
+    disk:
+      name: examprep-uploads
+      mountPath: /var/data
+      sizeGB: 1
