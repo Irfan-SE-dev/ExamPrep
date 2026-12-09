@@ -3,18 +3,17 @@ import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
-import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { config, serverRoot } from './config.js';
-import { User, Subject, publicUser } from './models.js';
-import { authenticate, logout, createSession } from './auth.js';
-import { accountKey, budgetLimit, recordSecurityEvent } from './security.js';
-import { text, emailAddress, passwordValue, fail } from './helpers.js';
+import { Subject, publicUser } from './models.js';
+import { authenticate, logout } from './auth.js';
+import { accountKey, budgetLimit } from './security.js';
+import { register, login } from './controllers/session-controller.js';
 import { resourceRouter } from './resources.js';
 import { adminRouter } from './admin.js';
-import { accountsRouter, checkRegistrationEmail, sendAccountLink } from './accounts.js';
+import { accountsRouter } from './accounts.js';
 
 export function createApp() {
   const app = express();
@@ -43,38 +42,8 @@ export function createApp() {
     const connected = mongoose.connection.readyState === 1;
     res.status(connected ? 200 : 503).json({ status: connected ? 'ok' : 'database unavailable' });
   });
-  app.post('/api/auth/register', authLimit, async (req, res) => {
-    const name = text(req.body.name, 'Name', 2, 80);
-    const email = emailAddress(req.body.email);
-    checkRegistrationEmail(email);
-    const password = passwordValue(req.body.password);
-    const passwordHash = await bcrypt.hash(password, 12);
-    // Never copy role (or other privileged fields) from the registration payload.
-    const user = await User.create({ name, email, passwordHash, role: 'Viewer' });
-    if (process.env.REQUIRE_EMAIL_VERIFICATION === 'true') {
-      await sendAccountLink(user, 'verify');
-      return res.status(201).json({ verificationRequired: true, message: 'Check your email to verify your account before signing in.' });
-    }
-    createSession(res, user);
-    res.status(201).json({ user: publicUser(user) });
-  });
-  app.post('/api/auth/login', authLimit, budgetLimit('login', 15, 900000, accountKey), async (req, res) => {
-    const email = emailAddress(req.body.email);
-    const password = passwordValue(req.body.password);
-    const user = await User.findOne({ email }).select('+passwordHash');
-    // Perform bcrypt work even for missing accounts to reduce timing differences.
-    const valid = await bcrypt.compare(password, user?.passwordHash || '$2b$12$R9h/cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ss7KIUgO2t0jWMUW');
-    if (!user || !valid) {
-      await recordSecurityEvent({ actor: user?._id, action: 'login', outcome: 'denied', status: 401 });
-      fail(401, 'Email or password is incorrect.');
-    }
-    if (user.suspended) fail(403, 'Your account is suspended. Contact an administrator.');
-    if (process.env.REQUIRE_EMAIL_VERIFICATION === 'true' && !user.emailVerified) fail(403, 'Verify your email before signing in. Use Resend verification if needed.');
-    if (config.production && user.role === 'Admin' && password === 'ExamPrep123!') fail(403, 'Change the default demo Admin password before production use.');
-    await recordSecurityEvent({ actor: user._id, action: 'login', outcome: 'allowed', status: 200 });
-    createSession(res, user);
-    res.json({ user: publicUser(user) });
-  });
+  app.post('/api/auth/register', authLimit, register);
+  app.post('/api/auth/login', authLimit, budgetLimit('login', 15, 900000, accountKey), login);
   app.post('/api/auth/logout', logout);
   app.get('/api/auth/me', authenticate, (req, res) => res.json({ user: publicUser(req.user) }));
   app.use('/api/auth', (req, res, next) => req.method === 'POST' ? authLimit(req, res, next) : next(), accountsRouter);

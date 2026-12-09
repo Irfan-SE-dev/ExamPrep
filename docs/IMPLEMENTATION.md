@@ -33,6 +33,8 @@ Admin access management supports promotion/demotion, granting Admin, suspension 
 
 ## Architecture
 
+The server uses a lightweight MVC and service-layer structure: Mongoose schemas are the models, Express endpoint handlers are controllers, and `services/` contains reusable operations such as account email/token handling. Registration and login handlers are separated into `controllers/session-controller.js`. The older account, resource, and admin modules still combine route declarations with some controller logic, so the server is not yet a fully separated MVC implementation.
+
 ```mermaid
 flowchart LR
   Browser[React interface] -->|JSON and multipart; session cookie| API[Express API]
