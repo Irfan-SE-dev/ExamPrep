@@ -6,12 +6,14 @@ import { authenticate, requireRole } from './auth.js';
 import { fail, id, text, escapeRegex } from './helpers.js';
 import { upload, storeFile, removeFile } from './files.js';
 import { fileDeliveryHeaders, storedFilePath } from './file-delivery.js';
+import { extractResourceContext, generateStructured, askTutor } from './study-ai.js';
 
 export const resourceRouter = Router();
 resourceRouter.use(authenticate);
 resourceRouter.use(budgetLimit('resources', 180, 60000));
 const interactionLimit = budgetLimit('peer-feedback', 20, 60000);
 const uploadLimit = budgetLimit('uploads', 20, 900000);
+const aiLimit = budgetLimit('ai-study', 12, 60000);
 
 export async function presentResources(docs, userId) {
   if (!docs.length) return [];
@@ -24,6 +26,8 @@ export async function presentResources(docs, userId) {
   return docs.map(doc => {
     const value = doc.toObject ? doc.toObject() : doc;
     delete value.storageName;
+    delete value.aiQuiz;
+    delete value.aiNotes;
     const summary = summaries.find(row => String(row._id) === String(value._id));
     const rating = mine.find(row => String(row.resource) === String(value._id));
     return {
@@ -157,6 +161,44 @@ async function accessibleResource(req, includeFile = false) {
   }
   return doc;
 }
+
+resourceRouter.post('/:id/generate-quiz', aiLimit, async (req, res) => {
+  const resource = await accessibleResource(req, true);
+  if (!req.body.regenerate && resource.aiQuiz?.length) return res.json({ quiz: resource.aiQuiz, cached: true });
+  const context = await extractResourceContext(resource);
+  const data = await generateStructured(`Create 5 to 8 multiple choice questions based only on this study resource. Return JSON with property "quiz": an array of objects {"question": string, "options": [exactly 4 strings], "correctIndex": integer 0-3, "explanation": string}.\nResource:\n${context}`);
+  const quiz = data.quiz;
+  if (!Array.isArray(quiz) || quiz.length < 5 || quiz.length > 8 || quiz.some(item => !item || typeof item.question !== 'string' || !Array.isArray(item.options) || item.options.length !== 4 || item.options.some(option => typeof option !== 'string') || !Number.isInteger(item.correctIndex) || item.correctIndex < 0 || item.correctIndex > 3 || typeof item.explanation !== 'string')) {
+    throw Object.assign(new Error('The AI returned an invalid quiz. Please try again.'), { status: 502 });
+  }
+  resource.aiQuiz = quiz;
+  await resource.save();
+  res.json({ quiz, cached: false });
+});
+
+resourceRouter.post('/:id/summarize', aiLimit, async (req, res) => {
+  const resource = await accessibleResource(req, true);
+  if (!req.body.regenerate && resource.aiNotes?.overview) return res.json({ notes: resource.aiNotes, cached: true });
+  const context = await extractResourceContext(resource);
+  const data = await generateStructured(`Create revision notes based only on this study resource. Return JSON: {"overview": 2-3 sentence string, "keyConcepts": array of 5-8 concise strings, "likelyExamQuestions": array of 3-5 short-answer question strings}.\nResource:\n${context}`);
+  const notes = data;
+  if (typeof notes.overview !== 'string' || !Array.isArray(notes.keyConcepts) || notes.keyConcepts.length < 5 || notes.keyConcepts.length > 8 || notes.keyConcepts.some(item => typeof item !== 'string') || !Array.isArray(notes.likelyExamQuestions) || notes.likelyExamQuestions.length < 3 || notes.likelyExamQuestions.length > 5 || notes.likelyExamQuestions.some(item => typeof item !== 'string')) {
+    throw Object.assign(new Error('The AI returned invalid revision notes. Please try again.'), { status: 502 });
+  }
+  resource.aiNotes = notes;
+  await resource.save();
+  res.json({ notes, cached: false });
+});
+
+resourceRouter.post('/:id/ask', aiLimit, async (req, res) => {
+  const resource = await accessibleResource(req, true);
+  const message = text(req.body.message, 'Message', 1, 1200);
+  const history = Array.isArray(req.body.history) ? req.body.history.slice(-8).filter(item =>
+    item && ['user', 'assistant'].includes(item.role) && typeof item.content === 'string' && item.content.trim().length,
+  ).map(item => ({ role: item.role, content: item.content.trim().slice(0, 1200) })) : [];
+  const context = await extractResourceContext(resource);
+  res.json({ answer: await askTutor(context, message, history) });
+});
 
 resourceRouter.get('/:id', async (req, res) => {
   const resource = await accessibleResource(req);

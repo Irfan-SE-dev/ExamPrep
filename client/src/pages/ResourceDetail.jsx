@@ -7,6 +7,7 @@ import hljs from 'highlight.js/lib/core';
 import cpp from 'highlight.js/lib/languages/cpp';
 import python from 'highlight.js/lib/languages/python';
 import katex from 'katex';
+import { useMemo } from 'react';
 import 'highlight.js/styles/github.css';
 import 'katex/dist/katex.min.css';
 hljs.registerLanguage('cpp', cpp);
@@ -43,6 +44,72 @@ function Preview({ resource }) {
   return <><iframe className="pdf-preview" title={`Preview of ${resource.title}`} src={fileUrl(resource._id)} /><p className="small text-secondary p-3 mb-0">If your browser does not show PDF previews, <a href={fileUrl(resource._id)} target="_blank" rel="noreferrer">open the PDF in a new tab</a> or download it.</p></>;
 }
 
+function StudySuite({ resource, id }) {
+  const [tab, setTab] = useState('quiz');
+  const [quiz, setQuiz] = useState(null);
+  const [notes, setNotes] = useState(null);
+  const [answers, setAnswers] = useState({});
+  const [submitted, setSubmitted] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [chatOpen, setChatOpen] = useState(false);
+  const [messages, setMessages] = useState([]);
+  const [message, setMessage] = useState('');
+  const score = useMemo(() => quiz?.reduce((sum, item, index) => sum + (answers[index] === item.correctIndex ? 1 : 0), 0) || 0, [quiz, answers]);
+
+  async function load(kind, regenerate = false) {
+    setBusy(true); setError('');
+    try {
+      const result = await api(`/resources/${id}/${kind === 'quiz' ? 'generate-quiz' : 'summarize'}`, { method: 'POST', body: { regenerate } });
+      if (kind === 'quiz') { setQuiz(result.quiz); setAnswers({}); setSubmitted(false); }
+      else setNotes(result.notes);
+    } catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  }
+  async function send(raw = message) {
+    const value = raw.trim();
+    if (!value || busy) return;
+    const history = messages.slice(-8);
+    setMessages(current => [...current, { role: 'user', content: value }]); setMessage(''); setBusy(true); setError('');
+    try {
+      const result = await api(`/resources/${id}/ask`, { method: 'POST', body: { message: value, history } });
+      setMessages(current => [...current, { role: 'assistant', content: result.answer }]);
+    } catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  }
+  const copyNotes = async () => {
+    const value = [`${resource.title}\n\n${notes.overview}`, 'Key concepts:', ...notes.keyConcepts.map(item => `• ${item}`), 'Likely exam questions:', ...notes.likelyExamQuestions.map((item, index) => `${index + 1}. ${item}`)].join('\n');
+    try { await navigator.clipboard.writeText(value); setError('Revision notes copied to clipboard.'); }
+    catch { setError('Clipboard access is unavailable in this browser.'); }
+  };
+
+  return <section className="panel mt-4 study-suite">
+    <span className="eyebrow">YOUR AI STUDY SUITE</span><h2 className="h4 mt-2">Study smarter with this resource</h2>
+    <div className="study-tabs" role="tablist" aria-label="AI study tools">
+      <button className={tab === 'quiz' ? 'active' : ''} role="tab" aria-selected={tab === 'quiz'} onClick={() => setTab('quiz')}>Practice Quiz</button>
+      <button className={tab === 'notes' ? 'active' : ''} role="tab" aria-selected={tab === 'notes'} onClick={() => setTab('notes')}>AI Study Notes</button>
+    </div>
+    <Alert type={error.includes('copied') ? 'success' : 'danger'}>{error}</Alert>
+    {tab === 'quiz' && <div className="study-content">
+      {busy && !quiz ? <div className="study-skeleton" aria-label="Generating quiz"><span /><span /><span /></div> : quiz ? <>
+        {quiz.map((item, index) => <fieldset className="quiz-question" key={`${index}-${item.question}`}><legend>{index + 1}. {item.question}</legend>{item.options.map((option, optionIndex) => <label className={`quiz-option ${submitted && optionIndex === item.correctIndex ? 'is-correct' : submitted && answers[index] === optionIndex ? 'is-wrong' : ''}`} key={optionIndex}><input type="radio" name={`quiz-${index}`} checked={answers[index] === optionIndex} disabled={submitted} onChange={() => setAnswers(current => ({ ...current, [index]: optionIndex }))} /> {option}</label>)}{submitted && <p className="quiz-explanation">{item.explanation}</p>}</fieldset>)}
+        {submitted && <p className="score-summary" role="status">Your score: {score} / {quiz.length}</p>}
+        <div className="d-flex gap-2 flex-wrap">{!submitted && <button className="btn btn-primary" disabled={Object.keys(answers).length !== quiz.length} onClick={() => setSubmitted(true)}>Submit answers</button>}<button className="btn btn-outline-primary" disabled={busy} onClick={() => load('quiz', true)}>Regenerate Quiz</button>{submitted && <button className="btn btn-outline-secondary" onClick={() => { setAnswers({}); setSubmitted(false); }}>Try again</button>}</div>
+      </> : !busy && <><p className="text-secondary">Generate a quiz based on the material in this resource.</p><button className="btn btn-primary" onClick={() => load('quiz')}>Generate Practice Quiz</button></>}
+    </div>}
+    {tab === 'notes' && <div className="study-content">
+      {busy && !notes ? <div className="study-skeleton" aria-label="Generating notes"><span /><span /><span /></div> : notes ? <><div className="study-card"><h3>Overview</h3><p>{notes.overview}</p></div><div className="study-card"><h3>Key concepts</h3><ul>{notes.keyConcepts.map((item, index) => <li key={index}>{item}</li>)}</ul></div><div className="study-card"><h3>Likely exam questions</h3><ol>{notes.likelyExamQuestions.map((item, index) => <li key={index}>{item}</li>)}</ol></div><button className="btn btn-primary" onClick={copyNotes}>Copy Revision Notes</button></> : !busy && <><p className="text-secondary">Build a concise revision sheet with core concepts and likely exam questions.</p><button className="btn btn-primary" onClick={() => load('notes')}>Generate AI Study Notes</button></>}
+    </div>}
+    <button className="tutor-launcher" onClick={() => setChatOpen(true)}><Icon name="chat-dots" /> Ask AI Tutor</button>
+    {chatOpen && <div className="tutor-backdrop" onClick={() => setChatOpen(false)}><section className="tutor-drawer" role="dialog" aria-modal="true" aria-label={`Ask AI Tutor about ${resource.title}`} onClick={event => event.stopPropagation()}>
+      <div className="tutor-header"><div><span className="eyebrow">EXAMPREP AI</span><h2 className="h5 mb-0 mt-1">Ask AI Tutor</h2></div><button className="btn btn-sm btn-outline-secondary" aria-label="Close tutor" onClick={() => setChatOpen(false)}>×</button></div>
+      <div className="tutor-chips">{['Explain in simple terms', 'Give a real-world example', 'Key takeaways'].map(chip => <button key={chip} className="btn btn-sm btn-outline-secondary" disabled={busy} onClick={() => send(chip)}>{chip}</button>)}</div>
+      <div className="tutor-messages" aria-live="polite">{messages.length === 0 && <p className="text-secondary small">Ask a question about <strong>{resource.title}</strong>.</p>}{messages.map((item, index) => <div key={index} className={`tutor-message ${item.role}`}><span>{item.role === 'assistant' ? 'Tutor' : 'You'}</span><p>{item.content}</p></div>)}{busy && <p className="text-secondary small">Tutor is thinking…</p>}</div>
+      <Alert>{error && !error.includes('copied') ? error : ''}</Alert><form className="tutor-form" onSubmit={event => { event.preventDefault(); send(); }}><textarea className="form-control" aria-label="Your question" rows="2" maxLength="1200" value={message} onChange={event => setMessage(event.target.value)} placeholder="Ask a question…" /><button className="btn btn-primary mt-2" disabled={busy || !message.trim()}>Send <Icon name="arrow-up" /></button></form>
+    </section></div>}
+  </section>;
+}
+
 export default function ResourceDetail() {
   const { id } = useParams();
   const { user } = useAuth();
@@ -77,5 +144,6 @@ export default function ResourceDetail() {
         {resource.status === 'approved' && user.role !== 'Admin' ? <><div className="rating-buttons" role="group" aria-label="Rate this resource">{[1, 2, 3, 4, 5].map(stars => <button key={stars} className={stars <= resource.myRating ? 'selected' : ''} disabled={busy} aria-label={`Rate ${stars} star${stars === 1 ? '' : 's'}`} aria-pressed={stars === resource.myRating} onClick={() => rate(stars)}><Icon name={stars <= resource.myRating ? 'star-fill' : 'star'} /></button>)}</div><p className="small text-secondary">{resource.myRating ? `Your rating: ${resource.myRating}/5. Choose another star to update it.` : 'Choose a star. One rating per student.'}</p><Alert>{ratingError}</Alert><Alert type="success">{notice}</Alert></> : <p className="small text-secondary mb-0">{user.role === 'Admin' ? 'Ratings are submitted by Viewers and Contributors.' : 'Ratings open after approval.'}</p>}
         {resource.status === 'approved' && user.role !== 'Admin' && <form className="mt-4 border-top pt-3" onSubmit={sendFeedback}><label className="form-label" htmlFor="resource-feedback">Peer feedback</label><select id="resource-feedback" className="form-select mb-2" value={feedback} onChange={event => setFeedback(event.target.value)}><option value="helpful">Helpful</option><option value="inaccurate">Report inaccurate content</option><option value="outdated">Report outdated content</option></select>{feedback !== 'helpful' && <><label className="form-label" htmlFor="report-reason">What needs attention?</label><textarea id="report-reason" className="form-control mb-2" required minLength={3} maxLength={500} value={reason} onChange={event => setReason(event.target.value)} /></>}<button className="btn btn-outline-primary" disabled={busy}>Send feedback</button><p className="form-text">One feedback entry per account. A new submission replaces your previous feedback. Reports go to the admin review queue.</p></form>}
       </section>{resource.recommended && <Alert type="success">Recommended by faculty</Alert>}</aside></div>
+    {canPreview && <StudySuite resource={resource} id={id} />}
   </>;
 }

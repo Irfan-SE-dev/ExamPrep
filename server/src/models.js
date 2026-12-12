@@ -38,6 +38,8 @@ const resourceSchema = new Schema({
   reviewedBy: { type: Schema.Types.ObjectId, ref: 'User' },
   reviewedAt: Date,
   seedKey: { type: String, unique: true, sparse: true },
+  aiQuiz: { type: Schema.Types.Mixed, default: null },
+  aiNotes: { type: Schema.Types.Mixed, default: null },
 }, { timestamps: true });
 resourceSchema.index({ status: 1, createdAt: -1 });
 

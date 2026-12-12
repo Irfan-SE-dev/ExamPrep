@@ -13,6 +13,8 @@ export const config = {
   production: process.env.NODE_ENV === 'production',
   trustProxyHops: /^\d+$/.test(process.env.TRUST_PROXY_HOPS || '') ? Number(process.env.TRUST_PROXY_HOPS) : 0,
   uploadDir: path.resolve(process.env.UPLOAD_DIR || path.join(serverRoot, 'uploads')),
+  geminiApiKey: process.env.GEMINI_API_KEY || '',
+  groqApiKey: process.env.GROQ_API_KEY || '',
 };
 
 export function validateConfig() {
